@@ -1,1 +1,833 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MT Meias | Gestão de Estoque</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root {
+--navy:#14213d;
+--blue:#4169e1;
+--bg:#f4f6fb;
+--white:#fff;
+--ink:#19243a;
+--muted:#8791a5;
+--line:#e8ecf3;
+--green:#169b70;
+--red:#db5364;
+--orange:#d68a2b;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+
+.sidebar{
+position:fixed;inset:0 auto 0 0;width:245px;
+background:linear-gradient(180deg,#14213d,#1b2d50);
+color:white;padding:25px 17px;
+display:flex;flex-direction:column;z-index:5
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 9px 31px}
+.brand-mark{
+width:43px;height:43px;border-radius:13px;
+background:white;color:var(--navy);
+display:grid;place-items:center;font-weight:900;font-size:18px
+}
+.brand-name{font-weight:800;font-size:18px}
+.brand-sub{font-size:10px;color:#aab8d2;letter-spacing:1.5px}
+.nav-label{font-size:10px;color:#8292b0;padding:12px}
+.nav-btn{
+width:100%;display:flex;align-items:center;gap:12px;
+border:0;background:transparent;color:#b9c5dc;
+padding:13px;border-radius:10px;margin:3px 0;
+font-weight:600;font-size:13px;text-align:left
+}
+.nav-btn.active{background:var(--blue);color:white}
+.side-bottom{margin-top:auto;color:#9eacc6;font-size:11px;padding:15px}
+
+.main{margin-left:245px;min-height:100vh}
+.topbar{
+height:76px;background:white;border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 35px;position:sticky;top:0;z-index:4
+}
+.crumb{font-size:12px;color:var(--muted)}
+.crumb strong{color:var(--ink);font-size:14px;margin-left:8px}
+.avatar{width:38px;height:38px;border-radius:12px;background:#eaf0ff;color:var(--blue);display:grid;place-items:center;font-weight:800}
+
+.content{max-width:1450px;margin:auto;padding:30px 35px}
+.page{display:none}
+.page.active{display:block}
+
+.page-head{
+display:flex;justify-content:space-between;align-items:center;
+gap:15px;flex-wrap:wrap;margin-bottom:24px
+}
+.eyebrow{font-size:10px;letter-spacing:1.6px;color:var(--blue);font-weight:800}
+.page-head h1{font-size:26px;margin:7px 0;font-weight:800}
+.page-head p{color:var(--muted);font-size:13px;margin:0}
+
+.btn{
+border:0;border-radius:10px;padding:11px 16px;
+font-size:12px;font-weight:800
+}
+.btn-primary{background:var(--blue);color:white}
+.btn-light{background:#f0f3fa;color:#53617a}
+.btn-danger{background:#fff0f1;color:var(--red)}
+.btn-small{padding:8px 10px;font-size:11px}
+
+.metrics{
+display:grid;grid-template-columns:repeat(4,1fr);
+gap:15px;margin-bottom:20px
+}
+.metric{
+background:white;border:1px solid var(--line);
+border-radius:15px;padding:19px
+}
+.metric-label{font-size:11px;color:var(--muted);font-weight:700}
+.metric-value{font-size:29px;font-weight:800;margin-top:14px}
+.metric-foot{font-size:10px;color:var(--muted);margin-top:4px}
+.metric-icon{
+width:36px;height:36px;border-radius:11px;
+display:grid;place-items:center;font-size:17px;float:right
+}
+.ic-blue{background:#edf2ff;color:#4169e1}
+.ic-green{background:#e9f8f2;color:#15966c}
+.ic-orange{background:#fff5e8;color:#c27c20}
+.ic-red{background:#fff0f1;color:#d94e60}
+
+.dash-grid{
+display:grid;grid-template-columns:1.5fr .9fr;
+gap:16px
+}
+.panel{
+background:white;border:1px solid var(--line);
+border-radius:15px;padding:20px;margin-bottom:16px
+}
+.panel-head{
+display:flex;align-items:center;
+justify-content:space-between;margin-bottom:17px
+}
+.panel-title{font-weight:800;font-size:14px}
+.panel-sub{font-size:11px;color:var(--muted);margin-top:4px}
+
+.bar-list{display:grid;gap:16px}
+.bar-row{
+display:grid;grid-template-columns:100px 1fr 35px;
+align-items:center;gap:10px;font-size:11px
+}
+.bar-track{height:9px;background:#f0f2f7;border-radius:20px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#4169e1,#7b94ed);border-radius:20px}
+.bar-name{font-weight:700;color:#58647a}
+.bar-number{text-align:right;font-weight:800}
+
+.alert-list{display:grid;gap:10px}
+.alert-item{
+display:flex;align-items:center;gap:11px;
+padding:11px;border-radius:11px;background:#fff9ef
+}
+.alert-dot{width:8px;height:8px;background:var(--orange);border-radius:50%}
+.alert-name{font-size:11px;font-weight:800}
+.alert-detail{font-size:10px;color:var(--muted)}
+.alert-count{margin-left:auto;font-size:11px;font-weight:800;color:#a9680d}
+
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{
+text-align:left;padding:12px 10px;font-size:9px;
+color:#9aa3b4;text-transform:uppercase;letter-spacing:1px;
+border-bottom:1px solid var(--line)
+}
+td{padding:14px 10px;font-size:11px;border-bottom:1px solid #f0f2f6}
+.table-wrap{overflow:auto}
+.td-main{font-weight:800}
+.tag{
+display:inline-flex;padding:5px 9px;
+border-radius:20px;font-size:9px;font-weight:800
+}
+.tag-in{background:#eaf8f2;color:#16865f}
+.tag-out{background:#fff0f1;color:#cc4b5b}
+.tag-low{background:#fff5e7;color:#ae701c}
+.tag-ok{background:#eaf8f2;color:#16865f}
+
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+.search{flex:1;min-width:190px}
+.control{
+border:1px solid var(--line);background:white;
+border-radius:9px;padding:11px 12px;
+color:#56627a;font-size:11px;outline:none
+}
+.search input{width:100%}
+
+.product-grid{
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px
+}
+.product-card{
+background:white;border:1px solid var(--line);
+border-radius:14px;overflow:hidden;
+transition:.2s
+}
+.product-card:hover{transform:translateY(-3px)}
+.product-photo{
+height:165px;background:#edf1f8;
+display:grid;place-items:center;overflow:hidden;
+color:#a2adbf;font-size:11px
+}
+.product-photo img{width:100%;height:100%;object-fit:cover}
+.product-info{padding:14px}
+.product-kicker{
+font-size:9px;color:var(--blue);font-weight:800;
+text-transform:uppercase;letter-spacing:1.2px
+}
+.product-name{font-weight:800;font-size:14px;margin:5px 0}
+.product-color{font-size:11px;color:var(--muted)}
+.stock-line{display:flex;align-items:end;justify-content:space-between;margin-top:15px}
+.stock-num{font-size:24px;font-weight:800}
+.stock-caption{font-size:9px;color:var(--muted)}
+.product-actions{display:flex;gap:5px;margin-top:13px}
+.product-actions button{flex:1}
+
+.modal-bg{
+display:none;position:fixed;inset:0;background:#101a31aa;
+z-index:20;align-items:center;justify-content:center;padding:16px
+}
+.modal-bg.open{display:flex}
+.modal{
+width:min(520px,100%);background:white;
+border-radius:17px;padding:24px;
+max-height:92vh;overflow:auto
+}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:20px}
+.modal-head h2{font-size:18px;margin:0}
+.modal-head p{font-size:11px;color:var(--muted)}
+.close{border:0;background:#f1f3f8;border-radius:8px;padding:8px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:10px;font-weight:800;margin-bottom:6px}
+.field input,.field select{
+width:100%;border:1px solid #e1e6ef;
+border-radius:9px;padding:11px;font-size:12px
+}
+.field.full{grid-column:1/-1}
+.form-note{font-size:10px;color:var(--muted)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}
+.toast{
+position:fixed;right:22px;bottom:22px;
+background:#14213d;color:white;padding:14px 18px;
+border-radius:11px;z-index:40;display:none
+}
+.toast.show{display:block}
+
+@media(max-width:1100px){
+.product-grid{grid-template-columns:repeat(3,1fr)}
+.metrics{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:800px){
+.sidebar{width:75px;padding:20px 10px}
+.brand{padding:0 5px 28px}
+.brand-mark{width:48px}
+.brand-text,.nav-label,.nav-text,.side-bottom{display:none}
+.nav-btn{justify-content:center;padding:13px 5px}
+.main{margin-left:75px}
+.content{padding:24px 18px}
+.dash-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+.content{padding:18px 12px}
+.product-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+.product-photo{height:120px}
+.product-info{padding:10px}
+.product-actions button{font-size:9px;padding:7px 4px}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+.page-head h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">
+  <div class="brand-mark">MT</div>
+  <div class="brand-text">
+   <div class="brand-name">MT MEIAS</div>
+   <div class="brand-sub">Gestão de estoque</div>
+  </div>
+ </div>
+
+ <div class="nav-label">MENU PRINCIPAL</div>
+ <button class="nav-btn active" data-page="dashboard">
+  <span class="nav-icon">▦</span><span class="nav-text">Visão geral</span>
+ </button>
+ <button class="nav-btn" data-page="products">
+  <span class="nav-icon">▣</span><span class="nav-text">Produtos</span>
+ </button>
+ <button class="nav-btn" data-page="movements">
+  <span class="nav-icon">⇄</span><span class="nav-text">Movimentações</span>
+ </button>
+
+ <div class="side-bottom">
+  MT Meias • Controle interno<br>
+  Gestão organizada, estoque em dia.
+ </div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+ <div>
+  <span class="crumb">MT Meias /</span>
+  <strong id="pageTitle">Visão geral</strong>
+ </div>
+ <div class="avatar">MT</div>
+</header>
+
+<main class="content">
+
+<section class="page active" id="dashboard">
+ <div class="page-head">
+  <div>
+   <div class="eyebrow">PAINEL DE CONTROLE</div>
+   <h1>Bem-vindo à MT Meias!</h1>
+   <p>Acompanhe o movimento do estoque em um só lugar.</p>
+  </div>
+  <button class="btn btn-primary" onclick="openMovement()">＋ Registrar movimentação</button>
+ </div>
+
+ <div class="metrics">
+  <div class="metric">
+   <span class="metric-icon ic-blue">▣</span>
+   <div class="metric-label">Unidades em estoque</div>
+   <div class="metric-value" id="metricStock">0</div>
+   <div class="metric-foot">Saldo disponível</div>
+  </div>
+  <div class="metric">
+   <span class="metric-icon ic-green">◈</span>
+   <div class="metric-label">Produtos cadastrados</div>
+   <div class="metric-value" id="metricProducts">0</div>
+   <div class="metric-foot">Modelos e cores</div>
+  </div>
+  <div class="metric">
+   <span class="metric-icon ic-orange">↙</span>
+   <div class="metric-label">Entradas acumuladas</div>
+   <div class="metric-value" id="metricIn">0</div>
+   <div class="metric-foot">Unidades recebidas</div>
+  </div>
+  <div class="metric">
+   <span class="metric-icon ic-red">↗</span>
+   <div class="metric-label">Saídas acumuladas</div>
+   <div class="metric-value" id="metricOut">0</div>
+   <div class="metric-foot">Unidades retiradas</div>
+  </div>
+ </div>
+
+ <div class="dash-grid">
+  <div class="panel">
+   <div class="panel-head">
+    <div><div class="panel-title">Estoque por modelo</div>
+    <div class="panel-sub">Quantidade disponível por modelo</div></div>
+   </div>
+   <div class="bar-list" id="modelBars"></div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head">
+    <div><div class="panel-title">Atenção ao estoque</div>
+    <div class="panel-sub">Produtos abaixo do mínimo</div></div>
+    <span class="tag tag-low" id="lowCount">0 alertas</span>
+   </div>
+   <div class="alert-list" id="alerts"></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="panel-head">
+   <div><div class="panel-title">Últimas movimentações</div>
+   <div class="panel-sub">Atividades mais recentes</div></div>
+   <button class="btn btn-light" onclick="navigate('movements')">Ver histórico →</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Produto</th><th>Movimento</th><th>Quantidade</th><th>Data e hora</th><th>Observação</th></tr></thead>
+    <tbody id="recentTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="products">
+ <div class="page-head">
+  <div><div class="eyebrow">CATÁLOGO</div><h1>Produtos</h1>
+  <p>Organize modelos, cores, fotos e quantidades.</p></div>
+  <button class="btn btn-primary" onclick="openProduct()">＋ Adicionar produto</button>
+ </div>
+ <div class="panel">
+  <div class="toolbar">
+   <input class="control search" id="productSearch" placeholder="Buscar modelo ou cor..." oninput="renderProducts()">
+   <select class="control" id="modelFilter" onchange="renderProducts()"><option value="">Todos os modelos</option></select>
+   <select class="control" id="stockFilter" onchange="renderProducts()">
+    <option value="">Qualquer estoque</option>
+    <option value="low">Estoque baixo</option>
+    <option value="ok">Estoque normal</option>
+   </select>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+ </div>
+</section>
+
+<section class="page" id="movements">
+ <div class="page-head">
+  <div><div class="eyebrow">CONTROLE OPERACIONAL</div>
+  <h1>Movimentações</h1>
+  <p>Registre compras, recebimentos, vendas e retiradas.</p></div>
+  <button class="btn btn-primary" onclick="openMovement()">＋ Nova movimentação</button>
+ </div>
+ <div class="panel">
+  <div class="toolbar">
+   <input class="control search" id="movementSearch" placeholder="Buscar produto..." oninput="renderMovements()">
+   <select class="control" id="typeFilter" onchange="renderMovements()">
+    <option value="">Todas as movimentações</option>
+    <option value="entrada">Entradas</option>
+    <option value="saida">Saídas</option>
+   </select>
+   <button class="btn btn-light" onclick="exportCSV()">↓ Exportar CSV</button>
+  </div>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Data e hora</th><th>Observação</th></tr></thead>
+    <tbody id="movementTable"></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+</main>
+</div>
+</div>
+
+<div class="modal-bg" id="productModal">
+<div class="modal">
+ <div class="modal-head">
+  <div><h2 id="productModalHeading">Adicionar produto</h2><p>Preencha as informações da meia.</p></div>
+  <button class="close" onclick="closeModal('productModal')">✕</button>
+ </div>
+ <form id="productForm">
+  <div class="form-grid">
+   <div class="field"><label>MODELO</label><input id="pModel" placeholder="Ex.: Run, 5K..." required></div>
+   <div class="field"><label>COR</label><input id="pColor" placeholder="Ex.: Rosa, branco..." required></div>
+   <div class="field"><label>QUANTIDADE INICIAL</label><input id="pQty" type="number" min="0" value="0" required></div>
+   <div class="field"><label>ESTOQUE MÍNIMO</label><input id="pMin" type="number" min="0" value="5" required></div>
+   <div class="field full"><label>FOTO DO PRODUTO</label><input id="pPhoto" type="file" accept="image/*"><div class="form-note">Escolha uma foto nítida para identificar o modelo e a cor.</div></div>
+  </div>
+  <div class="modal-actions">
+   <button type="button" class="btn btn-light" onclick="closeModal('productModal')">Cancelar</button>
+   <button class="btn btn-primary" type="submit">Salvar produto</button>
+  </div>
+ </form>
+</div>
+</div>
+
+<div class="modal-bg" id="movementModal">
+<div class="modal">
+ <div class="modal-head">
+  <div><h2>Registrar movimentação</h2><p>O saldo será atualizado automaticamente.</p></div>
+  <button class="close" onclick="closeModal('movementModal')">✕</button>
+ </div>
+ <form id="movementForm">
+  <div class="field"><label>PRODUTO</label><select id="mProduct" required></select></div>
+  <div class="form-grid">
+   <div class="field"><label>TIPO DE MOVIMENTO</label>
+    <select id="mType"><option value="entrada">＋ Entrada de estoque</option><option value="saida">− Saída de estoque</option></select>
+   </div>
+   <div class="field"><label>QUANTIDADE</label><input id="mQty" type="number" min="1" placeholder="Ex.: 20" required></div>
+  </div>
+  <div class="field"><label>OBSERVAÇÃO</label><input id="mNote" placeholder="Ex.: compra, venda, reposição..."></div>
+  <div class="modal-actions">
+   <button type="button" class="btn btn-light" onclick="closeModal('movementModal')">Cancelar</button>
+   <button class="btn btn-primary" type="submit">Confirmar movimentação</button>
+  </div>
+ </form>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const initial=[
+['Run','Rosa'],['Run','Azul'],['Run','Verde escuro'],
+['Run','Verde claro'],['Run','Preto'],['Run','Branco'],
+['Run','Amarelo'],['Run','Laranja'],['5K','Branco'],['5K','Preto']
+];
+
+let products=JSON.parse(localStorage.getItem('mtmeias_products_v2')||'null');
+let movements=JSON.parse(localStorage.getItem('mtmeias_movements_v2')||'[]');
+let editingId=null;
+
+if(!products){
+products=initial.map((v,i)=>({
+id:'p'+(i+1),model:v[0],color:v[1],qty:0,min:5,photo:''
+}));
+save();
+}
+
+function save(){
+localStorage.setItem('mtmeias_products_v2',JSON.stringify(products));
+localStorage.setItem('mtmeias_movements_v2',JSON.stringify(movements));
+}
+
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function name(p){return `${p.model} • ${p.color}`;}
+
+function notify(msg){
+const t=document.getElementById('toast');
+t.textContent=msg;
+t.classList.add('show');
+setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function navigate(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+document.getElementById('pageTitle').textContent=({
+dashboard:'Visão geral',products:'Produtos',movements:'Movimentações'
+})[id];
+render();
+}
+
+document.querySelectorAll('.nav-btn').forEach(b=>{
+b.addEventListener('click',()=>navigate(b.dataset.page));
+});
+
+function closeModal(id){
+document.getElementById(id).classList.remove('open');
+}
+
+function openProduct(){
+editingId=null;
+document.getElementById('productForm').reset();
+document.getElementById('pQty').value=0;
+document.getElementById('pMin').value=5;
+document.getElementById('productModalHeading').textContent='Adicionar produto';
+document.getElementById('productModal').classList.add('open');
+}
+
+function editProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+editingId=id;
+document.getElementById('pModel').value=p.model;
+document.getElementById('pColor').value=p.color;
+document.getElementById('pQty').value=p.qty;
+document.getElementById('pMin').value=p.min;
+document.getElementById('pPhoto').value='';
+document.getElementById('productModalHeading').textContent='Editar produto';
+document.getElementById('productModal').classList.add('open');
+}
+
+document.getElementById('productForm').addEventListener('submit',async e=>{
+e.preventDefault();
+
+const model=document.getElementById('pModel').value.trim();
+const color=document.getElementById('pColor').value.trim();
+const qty=Number(document.getElementById('pQty').value);
+const min=Number(document.getElementById('pMin').value);
+const file=document.getElementById('pPhoto').files[0];
+
+if(!model||!color||!Number.isInteger(qty)||qty<0||
+!Number.isInteger(min)||min<0){
+notify('Confira os campos preenchidos.');
+return;
+}
+
+let photo=editingId?(products.find(p=>p.id===editingId)?.photo||''):'';
+
+if(file){
+if(file.size>2*1024*1024){
+notify('A foto deve ter até 2 MB.');
+return;
+}
+photo=await new Promise((res,rej)=>{
+const r=new FileReader();
+r.onload=()=>res(r.result);
+r.onerror=rej;
+r.readAsDataURL(file);
+});
+}
+
+if(editingId){
+const p=products.find(x=>x.id===editingId);
+const delta=qty-p.qty;
+
+p.model=model;
+p.color=color;
+p.min=min;
+p.photo=photo;
+
+if(delta!==0){
+movements.push({
+id:Date.now(),
+productId:p.id,
+type:delta>0?'entrada':'saida',
+qty:Math.abs(delta),
+note:'Ajuste realizado na edição do produto',
+date:new Date().toISOString()
+});
+p.qty=qty;
+}
+}else{
+const id='p'+Date.now();
+products.push({id,model,color,qty,min,photo});
+
+if(qty>0){
+movements.push({
+id:Date.now(),productId:id,type:'entrada',
+qty,note:'Estoque inicial do cadastro',
+date:new Date().toISOString()
+});
+}
+}
+
+save();
+closeModal('productModal');
+render();
+notify(editingId?'Produto atualizado!':'Produto cadastrado!');
+});
+
+function openMovement(id){
+if(!products.length){
+notify('Cadastre um produto primeiro.');
+return;
+}
+
+document.getElementById('mProduct').innerHTML=products.map(p=>
+`<option value="${p.id}">${esc(name(p))} — ${p.qty} un.</option>`
+).join('');
+
+if(id)document.getElementById('mProduct').value=id;
+
+document.getElementById('mType').value='entrada';
+document.getElementById('mQty').value='';
+document.getElementById('mNote').value='';
+document.getElementById('movementModal').classList.add('open');
+}
+
+function quickMove(id,type){
+openMovement(id);
+document.getElementById('mType').value=type;
+}
+
+document.getElementById('movementForm').addEventListener('submit',e=>{
+e.preventDefault();
+
+const p=products.find(x=>x.id===document.getElementById('mProduct').value);
+const type=document.getElementById('mType').value;
+const qty=Number(document.getElementById('mQty').value);
+const note=document.getElementById('mNote').value.trim();
+
+if(!p||!Number.isInteger(qty)||qty<=0){
+notify('Informe uma quantidade válida.');
+return;
+}
+
+if(type==='saida'&&qty>p.qty){
+notify(`Estoque insuficiente. Disponível: ${p.qty} unidades.`);
+return;
+}
+
+p.qty+=type==='entrada'?qty:-qty;
+
+movements.push({
+id:Date.now(),productId:p.id,type,qty,note,
+date:new Date().toISOString()
+});
+
+save();
+closeModal('movementModal');
+render();
+notify(type==='entrada'?'Entrada registrada!':'Saída registrada!');
+});
+
+function productCard(p){
+const low=p.qty<=p.min;
+
+return `
+<article class="product-card">
+ <div class="product-photo">
+  ${p.photo?`<img src="${p.photo}" alt="${esc(name(p))}">`:'<div>◈<br>Adicione uma foto</div>'}
+ </div>
+ <div class="product-info">
+  <div class="product-kicker">${esc(p.model)}</div>
+  <div class="product-name">${esc(p.color)}</div>
+  <div class="stock-line">
+   <div><div class="stock-num">${p.qty}</div><div class="stock-caption">unidades em estoque</div></div>
+   <span class="tag ${low?'tag-low':'tag-ok'}">${low?'Estoque baixo':'Disponível'}</span>
+  </div>
+  <div class="product-actions">
+   <button class="btn btn-light btn-small" onclick="quickMove('${p.id}','entrada')">＋ Entrada</button>
+   <button class="btn btn-light btn-small" onclick="quickMove('${p.id}','saida')">− Saída</button>
+   <button class="btn btn-light btn-small" onclick="editProduct('${p.id}')">Editar</button>
+  </div>
+ </div>
+</article>`;
+}
+
+function renderProducts(){
+const q=(document.getElementById('productSearch')?.value||'').toLowerCase();
+const mf=document.getElementById('modelFilter');
+const old=mf.value;
+const models=[...new Set(products.map(p=>p.model))].sort();
+
+mf.innerHTML='<option value="">Todos os modelos</option>'+
+models.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');
+
+mf.value=models.includes(old)?old:'';
+
+const sf=document.getElementById('stockFilter').value;
+
+const list=products.filter(p=>
+(!mf.value||p.model===mf.value)&&
+name(p).toLowerCase().includes(q)&&
+(sf!=='low'||p.qty<=p.min)&&
+(sf!=='ok'||p.qty>p.min)
+);
+
+document.getElementById('productGrid').innerHTML=list.length?
+list.map(productCard).join():
+'<div class="empty">Nenhum produto encontrado.</div>';
+}
+
+function fmt(d){
+return new Date(d).toLocaleString('pt-BR',{
+dateStyle:'short',timeStyle:'short'
+});
+}
+
+function movementRow(m){
+const p=products.find(x=>x.id===m.productId);
+
+return `
+<tr>
+<td><div class="td-main">${esc(p?name(p):'Produto removido')}</div></td>
+<td><span class="tag ${m.type==='entrada'?'tag-in':'tag-out'}">${m.type==='entrada'?'↑ Entrada':'↓ Saída'}</span></td>
+<td class="td-main">${m.qty} un.</td>
+<td>${fmt(m.date)}</td>
+<td>${esc(m.note||'—')}</td>
+</tr>`;
+}
+
+function renderMovements(){
+const q=(document.getElementById('movementSearch')?.value||'').toLowerCase();
+const type=document.getElementById('typeFilter')?.value||'';
+
+const list=movements.filter(m=>{
+const p=products.find(x=>x.id===m.productId);
+return (!type||m.type===type)&&
+(!q||name(p||{model:'',color:''}).toLowerCase().includes(q));
+}).slice().reverse();
+
+document.getElementById('movementTable').innerHTML=list.length?
+list.map(movementRow).join():
+'<tr><td colspan="5" class="empty">Nenhuma movimentação encontrada.</td></tr>';
+}
+
+function renderDashboard(){
+const total=products.reduce((a,p)=>a+p.qty,0);
+const ins=movements.filter(m=>m.type==='entrada').reduce((a,m)=>a+m.qty,0);
+const outs=movements.filter(m=>m.type==='saida').reduce((a,m)=>a+m.qty,0);
+
+document.getElementById('metricStock').textContent=total;
+document.getElementById('metricProducts').textContent=products.length;
+document.getElementById('metricIn').textContent=ins;
+document.getElementById('metricOut').textContent=outs;
+
+const groups={};
+products.forEach(p=>groups[p.model]=(groups[p.model]||0)+p.qty);
+const max=Math.max(1,...Object.values(groups));
+
+document.getElementById('modelBars').innerHTML=
+Object.keys(groups).length?
+Object.entries(groups).map(([k,v])=>`
+<div class="bar-row">
+<span class="bar-name">${esc(k)}</span>
+<div class="bar-track"><div class="bar-fill" style="width:${v/max*100}%"></div></div>
+<span class="bar-number">${v}</span>
+</div>`).join():
+'<div class="empty">Cadastre produtos para visualizar.</div>';
+
+const low=products.filter(p=>p.qty<=p.min);
+document.getElementById('lowCount').textContent=low.length+' alertas';
+
+document.getElementById('alerts').innerHTML=low.length?
+low.map(p=>`
+<div class="alert-item">
+<span class="alert-dot"></span>
+<div><div class="alert-name">${esc(p.model)} • ${esc(p.color)}</div>
+<div class="alert-detail">Mínimo: ${p.min} unidades</div></div>
+<span class="alert-count">${p.qty} un.</span>
+</div>`).join():
+'<div class="empty">Nenhum produto abaixo do mínimo.</div>';
+
+const recent=movements.slice().reverse().slice(0,5);
+
+document.getElementById('recentTable').innerHTML=recent.length?
+recent.map(m=>{
+const p=products.find(x=>x.id===m.productId);
+return `
+<tr>
+<td><div class="td-main">${esc(p?name(p):'Produto removido')}</div></td>
+<td><span class="tag ${m.type==='entrada'?'tag-in':'tag-out'}">${m.type==='entrada'?'↑ Entrada':'↓ Saída'}</span></td>
+<td class="td-main">${m.qty} un.</td>
+<td>${fmt(m.date)}</td>
+<td>${esc(m.note||'—')}</td>
+</tr>`;
+}).join(''):
+'<tr><td colspan="5" class="empty">As movimentações aparecerão aqui.</td></tr>';
+}
+
+function render(){
+renderDashboard();
+renderProducts();
+renderMovements();
+}
+
+function exportCSV(){
+const rows=[
+['Data','Produto','Tipo','Quantidade','Observação'],
+...movements.map(m=>{
+const p=products.find(x=>x.id===m.productId);
+return[
+new Date(m.date).toLocaleString('pt-BR'),
+p?name(p):'Produto removido',
+m.type==='entrada'?'Entrada':'Saída',
+m.qty,m.note||''
+];
+})
+];
+
+const csv='\uFEFF'+rows.map(r=>
+r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')
+).join('\n');
+
+const a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+a.download='mt-meias-movimentacoes.csv';
+a.click();
+URL.revokeObjectURL(a.href);
+notify('Relatório exportado!');
+}
+
+render();
+</script>
+</body>
+</html>
